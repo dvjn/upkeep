@@ -1,7 +1,7 @@
 [tools]
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
-node = "24.24.0"
+node = "26.15.0"
 
 [tasks.lint-workflows]
 description = "Lint the workflows, shell steps included"
