@@ -1,0 +1,58 @@
+name: release-please
+
+# Reusable: runs release-please as the dvjn-upkeep app on the calling
+# repository. Tags created by an app trigger the caller's tag workflows.
+on:
+  workflow_call:
+    inputs:
+      client-id:
+        description: Client ID of the GitHub App release-please runs as
+        type: string
+        default: Iv23lilAvrXzJRyoi2Ip
+      config-file:
+        description: Path of the release-please config in the calling repository
+        type: string
+        default: release-please-config.json
+      manifest-file:
+        description: Path of the release-please manifest in the calling repository
+        type: string
+        default: .release-please-manifest.json
+    secrets:
+      UPKEEP_APP_PRIVATE_KEY:
+        description: Private key of that app
+        required: true
+    outputs:
+      release-created:
+        description: Whether a release was published in this run
+        value: ${{ jobs.release-please.outputs.release-created }}
+      tag-name:
+        description: Tag of the release published in this run
+        value: ${{ jobs.release-please.outputs.tag-name }}
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    name: maintain release
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-please-${{ github.repository }}
+      cancel-in-progress: false
+    outputs:
+      release-created: ${{ steps.release.outputs.release_created }}
+      tag-name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: create app token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.UPKEEP_APP_PRIVATE_KEY }}
+      - name: create or publish release
+        id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: ${{ inputs.config-file }}
+          manifest-file: ${{ inputs.manifest-file }}
