@@ -1,0 +1,44 @@
+name: renovate
+
+# Reusable: runs Renovate as the dvjn-upkeep app on the calling repository.
+on:
+  workflow_call:
+    inputs:
+      client-id:
+        description: Client ID of the GitHub App Renovate runs as
+        type: string
+        default: Iv23lilAvrXzJRyoi2Ip
+    secrets:
+      UPKEEP_APP_PRIVATE_KEY:
+        description: Private key of that app
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    name: update dependencies
+    runs-on: ubuntu-latest
+    concurrency:
+      group: renovate-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - name: create app token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.UPKEEP_APP_PRIVATE_KEY }}
+      - name: run renovate
+        uses: renovatebot/github-action@acdd6bda8b035c99ce59d5675816af2aa65a1774 # v46.3.14
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+        env:
+          RENOVATE_PLATFORM: github
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          RENOVATE_PLATFORM_COMMIT: enabled
+          # The preset's Rust rules refresh indirect crates after each update.
+          RENOVATE_ALLOWED_COMMANDS: '["^cargo update$"]'

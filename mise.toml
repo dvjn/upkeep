@@ -1,0 +1,16 @@
+[tools]
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
+node = "24.24.0"
+
+[tasks.lint-workflows]
+description = "Lint the workflows, shell steps included"
+run = "actionlint"
+
+[tasks.validate-renovate]
+description = "Validate the shared preset and this repo's Renovate config"
+run = "npx --yes --package renovate@latest -- renovate-config-validator --strict renovate/preset.json renovate.json"
+
+[tasks.check]
+description = "Run every check CI runs"
+depends = ["lint-workflows", "validate-renovate"]

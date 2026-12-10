@@ -1,0 +1,170 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for dvjn projects: grouped weekly updates, pinned versions, and dependency updates listed in release notes",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests",
+    ":disableRateLimiting",
+    "customManagers:githubActionsVersions"
+  ],
+  "osvVulnerabilityAlerts": true,
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "vulnerabilityAlerts": {
+    "description": "Security updates are listed under Bug Fixes",
+    "semanticCommitType": "fix",
+    "semanticCommitScope": "deps"
+  },
+  "packageRules": [
+    {
+      "description": "Actions, reusable workflows and container images share one PR",
+      "matchManagers": [
+        "github-actions",
+        "dockerfile"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Dev tools share one PR; language toolchains stay separate because new releases bring new lints",
+      "matchManagers": [
+        "mise"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchDepNames": [
+        "!go",
+        "!rust",
+        "!node"
+      ],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "The mise version pinned in CI updates with the other dev tools",
+      "matchPackageNames": [
+        "jdx/mise"
+      ],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "Go modules share one PR",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDatasources": [
+        "go"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "go modules"
+    },
+    {
+      "description": "npm packages share one PR",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "npm packages"
+    },
+    {
+      "description": "The Go toolchain moves as one: mise, the go directive and the builder image",
+      "matchDepNames": [
+        "go",
+        "golang"
+      ],
+      "groupName": "go toolchain"
+    },
+    {
+      "description": "Crate patches share one PR, and refresh indirect crates too, wherever the crate lives",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "groupName": "rust crates",
+      "postUpgradeTasks": {
+        "commands": [
+          "cargo update"
+        ],
+        "workingDirTemplate": "{{{packageFileDir}}}",
+        "fileFilters": [
+          "**/Cargo.lock"
+        ],
+        "executionMode": "update",
+        "installTools": {
+          "rust": {}
+        }
+      }
+    },
+    {
+      "description": "So do minor bumps of 1.x+ crates; 0.x minors are breaking in Cargo semver and stay separate",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "matchCurrentVersion": "!/^0\\./",
+      "groupName": "rust crates",
+      "postUpgradeTasks": {
+        "commands": [
+          "cargo update"
+        ],
+        "workingDirTemplate": "{{{packageFileDir}}}",
+        "fileFilters": [
+          "**/Cargo.lock"
+        ],
+        "executionMode": "update",
+        "installTools": {
+          "rust": {}
+        }
+      }
+    },
+    {
+      "description": "What ships in the binary gets the deps type, which release-please lists under Dependencies: linked Go modules and crates",
+      "matchManagers": [
+        "gomod",
+        "cargo"
+      ],
+      "semanticCommitType": "deps",
+      "semanticCommitScope": null
+    },
+    {
+      "description": "So do npm runtime dependencies, which ship in the page",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "dependencies"
+      ],
+      "semanticCommitType": "deps",
+      "semanticCommitScope": null
+    },
+    {
+      "description": "The toolchain the binary is built with ships too",
+      "matchDepNames": [
+        "go",
+        "golang",
+        "rust"
+      ],
+      "semanticCommitType": "deps",
+      "semanticCommitScope": null
+    }
+  ]
+}

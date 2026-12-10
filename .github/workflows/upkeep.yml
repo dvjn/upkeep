@@ -1,0 +1,29 @@
+name: upkeep
+
+# Dogfoods this repository's reusable workflows from the same commit, so main
+# always runs what main contains.
+on:
+  schedule:
+    # Fridays at 18:00 IST
+    - cron: "30 12 * * 5"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    name: renovate
+    if: github.event_name != 'push'
+    uses: ./.github/workflows/renovate.yml
+    secrets:
+      UPKEEP_APP_PRIVATE_KEY: ${{ secrets.UPKEEP_APP_PRIVATE_KEY }}
+
+  release-please:
+    name: release-please
+    if: github.event_name != 'schedule'
+    uses: ./.github/workflows/release-please.yml
+    secrets:
+      UPKEEP_APP_PRIVATE_KEY: ${{ secrets.UPKEEP_APP_PRIVATE_KEY }}
