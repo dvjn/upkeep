@@ -2,5 +2,15 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>dvjn/upkeep//renovate/preset"
+  ],
+  "packageRules": [
+    {
+      "description": "Projects run the actions the reusable workflows use, so their updates get the deps type and ship as a release",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "semanticCommitType": "deps",
+      "semanticCommitScope": null
+    }
   ]
 }
