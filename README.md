@@ -72,7 +72,9 @@ GitHub App.
 5. Keep `release-please-config.json` and `.release-please-manifest.json` in
    the project: release type and package name differ per project. List `deps`
    as a visible changelog section so dependency updates reach the release
-   notes.
+   notes. For a project's first release, set `"initial-version": "0.1.0"`
+   alongside `bump-minor-pre-major`; without it release-please starts at
+   1.0.0.
 
 `release-please.yml` outputs `release-created` and `tag-name` for callers that
 publish artifacts in the same run.
