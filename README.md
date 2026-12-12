@@ -8,8 +8,9 @@ GitHub App.
 
 - `renovate/preset.json`: the Renovate preset. It pins action and image versions,
   groups weekly updates by area, keeps majors and language toolchains in their
-  own PRs, and gives what ships in the binary the `deps` commit type, so
-  release-please lists it under Dependencies.
+  own PRs, puts all security fixes in one `fix(deps)` PR, and gives what ships
+  in the binary the `deps` commit type, so release-please lists it under
+  Dependencies.
 - `.github/workflows/renovate.yml`: reusable workflow that runs Renovate on
   the calling repository.
 - `.github/workflows/release-please.yml`: reusable workflow that runs

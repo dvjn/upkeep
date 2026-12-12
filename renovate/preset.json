@@ -13,7 +13,8 @@
     "gomodTidy"
   ],
   "vulnerabilityAlerts": {
-    "description": "Security updates are listed under Bug Fixes",
+    "description": "Security updates share one PR, listed under Bug Fixes",
+    "groupName": "security fixes",
     "semanticCommitType": "fix",
     "semanticCommitScope": "deps"
   },
